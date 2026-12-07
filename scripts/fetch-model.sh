@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Downloads the robot model files (URDF, meshes) from the robot via SSH into models/.
 # Needed once, or again after a PAL software update.
-# Usage: ./fetch-model.sh   (optional: PMB2_IP=<ip>)
+# Usage: ./scripts/fetch-model.sh   (optional: PMB2_IP=<ip>)
 set -euo pipefail
 
-PROJECT="$(cd -- "$(dirname -- "$0")" && pwd)"
+PROJECT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 ROBOT=${PMB2_IP:-192.168.10.122}
 DEST="$PROJECT/models"
 mkdir -p "$DEST"

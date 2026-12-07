@@ -1,5 +1,5 @@
 # Docker image for connecting a laptop to a PAL PMB2 robot (ROS 2 Humble).
-# Build with: docker build -t ros2-pal-image .
+# Build from the project root with: docker build -f docker/Dockerfile -t ros2-pal-image .
 
 # Base image: ROS 2 Humble with RViz and desktop tools
 FROM osrf/ros:humble-desktop
@@ -18,7 +18,7 @@ ENV CYCLONEDDS_URI=file:///ros2_ws/cyclonedds.xml
 ENV AMENT_PREFIX_PATH=/opt/pmb2-model
 
 WORKDIR /ros2_ws
-COPY cyclonedds.xml /ros2_ws/cyclonedds.xml
+COPY docker/cyclonedds.xml /ros2_ws/cyclonedds.xml
 
 # Load ROS in every interactive shell (also for "docker exec")
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc

@@ -1,14 +1,14 @@
 #!/usr/bin/env bash
 # Starts the Docker container for the PAL robot.
-# Usage: ./run.sh               -> interactive shell
-#        ./run.sh -c 'COMMAND'  -> run one command and exit
+# Usage: ./scripts/run.sh               -> interactive shell
+#        ./scripts/run.sh -c 'COMMAND'  -> run one command and exit
 # Optional: PMB2_IP=<ip> and IMAGE=<name> override the defaults.
 set -euo pipefail
 
 # Paths: project folder, robot models, persistent RViz configs
-PROJECT="$(cd -- "$(dirname -- "$0")" && pwd)"
+PROJECT="$(cd -- "$(dirname -- "$0")/.." && pwd)"
 MODEL="$PROJECT/models"
-VIEW="$PROJECT/view"
+VIEW="$PROJECT/rviz-view"
 IMAGE=${IMAGE:-ros2-pal-image}
 
 # Robot address and the network interface that reaches it directly
@@ -19,7 +19,7 @@ IFACE=$(sed -n 's/.* dev \([^ ]*\).*/\1/p' <<<"$ROUTE")
 XAUTH=${XAUTHORITY:-$HOME/.Xauthority}
 
 # Sanity checks: models present, X11 available
-[[ -d "$MODEL/share/ament_index" ]] || { echo "Robot model missing in $MODEL (run ./fetch-model.sh first)" >&2; exit 1; }
+[[ -d "$MODEL/share/ament_index" ]] || { echo "Robot model missing in $MODEL (run ./scripts/fetch-model.sh first)" >&2; exit 1; }
 [[ -s "$XAUTH" && -n "${DISPLAY:-}" ]] || { echo "DISPLAY or Xauthority file missing" >&2; exit 1; }
 mkdir -p "$VIEW"
 
