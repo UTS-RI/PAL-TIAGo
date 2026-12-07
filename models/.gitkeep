@@ -1,0 +1,2 @@
+This file keeps the otherwise empty models/ folder in Git.
+Robot model files are not committed; fetch them with ./fetch-model.sh.

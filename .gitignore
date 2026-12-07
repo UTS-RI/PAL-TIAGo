@@ -1,0 +1,3 @@
+# Robot model files are not committed (PAL license unclear); fetch them with ./fetch-model.sh
+models/*
+!models/.gitkeep

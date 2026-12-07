@@ -1,0 +1,32 @@
+<!--
+  CycloneDDS config for talking to the PAL robot over Wi-Fi (unicast only).
+  ${PMB2_INTERFACE} and ${PMB2_IP} are filled in from environment variables set by run.sh.
+-->
+<CycloneDDS>
+  <Domain>
+    <General>
+      <!-- No multicast; discovery goes through the peer below -->
+      <AllowMulticast>false</AllowMulticast>
+      <DontRoute>true</DontRoute>
+      <MaxMessageSize>1400B</MaxMessageSize>
+      <Interfaces>
+        <!-- Use only the Wi-Fi interface -->
+        <NetworkInterface name="${PMB2_INTERFACE}" priority="1"/>
+      </Interfaces>
+    </General>
+    <Discovery>
+      <ParticipantIndex>auto</ParticipantIndex>
+      <Peers>
+        <!-- Robot IP address -->
+        <Peer Address="${PMB2_IP}"/>
+      </Peers>
+      <MaxAutoParticipantIndex>500</MaxAutoParticipantIndex>
+    </Discovery>
+    <Internal>
+      <Watermarks>
+        <!-- Larger send buffer for big messages (map, laser) -->
+        <WhcHigh>2000kB</WhcHigh>
+      </Watermarks>
+    </Internal>
+  </Domain>
+</CycloneDDS>
