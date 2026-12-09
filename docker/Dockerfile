@@ -7,11 +7,12 @@ FROM osrf/ros:humble-desktop
 # Extra packages: CycloneDDS middleware and the Nav2 panel for RViz
 RUN apt-get update && DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
     ros-humble-rmw-cyclonedds-cpp \
+    ros-humble-key-teleop \
     ros-humble-nav2-rviz-plugins \
     && rm -rf /var/lib/apt/lists/*
 
 # ROS settings: same domain as the robot, CycloneDDS with our config
-ENV ROS_DOMAIN_ID=0
+ENV ROS_DOMAIN_ID=7
 ENV RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
 ENV CYCLONEDDS_URI=file:///ros2_ws/cyclonedds.xml
 # Robot model files are mounted here by run.sh
