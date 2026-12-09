@@ -11,40 +11,23 @@ Connect your PC to the Wi-Fi network:
 | Setting | Value |
 |---|---|
 | SSID | `SRA-WIFI` |
+| PW | `robotics` |
 
-Via the system network menu, or from the terminal:
-
-```bash
-nmcli device wifi connect "SRA-WIFI" --ask
-```
-
-`--ask` prompts for the Wi-Fi password.
-
-Check that you are connected to the right network:
-
-```bash
-nmcli -t -f active,ssid dev wifi | grep '^yes'
-```
-
-The output should contain `SRA-WIFI`.
 
 ### Check the route to the robot
 
-The scripts in this repository require that the robot is **directly reachable**, without a gateway in between. Check it with:
+The scripts in this repository require that the robot is **directly reachable**, with no gateway in between. Check this with:
 
 ```bash
-ping -c 3 192.168.10.122
-ip -4 -o route get 192.168.10.122
+ping 192.168.10.122
 ```
 
-- The ping should get replies.
-- The `ip route` output must **not** contain the word `via`. It should show only the interface (`dev ...`) that is connected to the robot network.
+The ping command should receive replies.
 
-## 2. Verify the connection
 
-Work through the three checks in order. Each one tests a bit more than the previous one.
+## 2. Prepare to work with the PAL TIAGo
 
-### Check 1: PAL web interface
+### Open the PAL web interface
 
 Open the robot's web interface in a browser:
 
@@ -54,7 +37,7 @@ http://192.168.10.122
 
 If the page loads, the network connection and the robot's web server are working.
 
-### Check 2: SSH
+### Establish an SSH connection
 
 ```bash
 ssh pal@192.168.10.122
@@ -62,12 +45,23 @@ ssh pal@192.168.10.122
 
 - On the first connection, SSH asks whether to trust the host. Confirm with `yes`.
 - A prompt like `pal@pmb2-...:~$` means you are logged in.
+- The PAL TIAGo shell should provide the following information:
+    - ROS_DISTRO
+    - RMW_IMPLEMENTATION
+    - ROS_DOMAIN_ID
 
-Leave the session again with `exit`.
+Expected answer after the SSH session has been opened successfully:
+```bash
+ROS_DISTRO         =  humble
+RMW_IMPLEMENTATION =  rmw_cyclonedds_cpp
+ROS_DOMAIN_ID      =  7
+```
 
-### Check 3: Docker container and RViz
+You can leave the session by typing `exit`.
 
-This test checks that ROS 2 communication (DDS) between your PC and the robot works.
+### Start Docker container and RViz
+
+This checks that ROS 2 communication (DDS) between the Docker container on your PC and the robot works.
 
 **Prerequisites** (once, see the main README):
 
@@ -93,10 +87,10 @@ You should see the robot's topics, such as `/tf` or `/scan`-type sensor topics. 
 **Start RViz with the saved configuration:**
 
 ```bash
-rviz2 -d /view/Pal-Tiago-PMB2.rviz
+rviz2 -d /view/Pal-Tiago-Base.rviz
 ```
 
-The folder `rviz-view/` of this repository is mounted into the container as `/view`, so `/view/Pal-Tiago-PMB2.rviz` is the file `rviz-view/Pal-Tiago-PMB2.rviz` on your PC.
+The `rviz-view/` folder in this repository is mounted into the container as `/view`, so `/view/Pal-Tiago-Base.rviz` corresponds to `rviz-view/Pal-Tiago-Base.rviz` on your PC.
 
 If RViz shows the robot model and live data, everything is working.
 
@@ -119,7 +113,7 @@ ssh pal@192.168.10.122
 # Check 3: container, topics and RViz
 ./scripts/run.sh
 ros2 topic list
-rviz2 -d /view/Pal-Tiago-PMB2.rviz
+rviz2 -d /view/Pal-Tiago-Base.rviz
 ```
 
 ## Troubleshooting
@@ -134,5 +128,5 @@ rviz2 -d /view/Pal-Tiago-PMB2.rviz
 | `No route to <ip>` | The PC has no connection to the robot's network. Check Wi-Fi. |
 | `Robot model missing in .../models` | Run `./scripts/fetch-model.sh` first. |
 | `DISPLAY or Xauthority file missing` | Run the script from a graphical session on the PC. |
-| `ros2 topic list` shows no robot topics | Check the robot connection, and that the interface shown by `run.sh` (`Robot ... via ...`) is the Wi-Fi interface. Both sides must use the same `ROS_DOMAIN_ID` (the image uses `0`). |
+| `ros2 topic list` shows no robot topics | Check the robot connection and make sure the interface shown by `run.sh` (`Robot ... via ...`) is the Wi-Fi interface. Both sides must use the same `ROS_DOMAIN_ID` (the image uses `7`). |
 | RViz does not open | Check `DISPLAY`. On the PC, try `xhost +local:docker` once. |
