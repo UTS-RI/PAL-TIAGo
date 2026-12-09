@@ -23,3 +23,4 @@ COPY docker/cyclonedds.xml /ros2_ws/cyclonedds.xml
 
 # Load ROS in every interactive shell (also for "docker exec")
 RUN echo "source /opt/ros/humble/setup.bash" >> /root/.bashrc
+RUN echo "alias rviz_pal='rviz2 -d /view/Pal-Tiago-Base.rviz'" >> /root/.bashrc
