@@ -1,6 +1,6 @@
 # PAL robot system recovery (PMB-2 pmb2-26c)
 
-Dec 18, 2026 · @Marci
+Dec 18, 2026 · Marcel Pater
 
 This page reinstalls the PAL image from the recovery stick and restores your own configuration from the backup partition on the same stick. It works on any PC: every location that depends on your machine or account is held in a variable (section 1).
 
