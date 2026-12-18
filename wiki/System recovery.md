@@ -2,7 +2,7 @@
 
 Dec 18, 2026 · Marcel Pater
 
-This page reinstalls the PAL image from the recovery stick and restores the configuration from the BACKUP` partition on the same stick.
+This page reinstalls the PAL image from the recovery stick and restores the configuration from the `BACKUP` partition on the same stick.
 
 ## 1. Variables
 
@@ -11,9 +11,9 @@ Set these in each new terminal session. Fill in only the empty values.
 **On your PC** (stick plugged in and mounted, for example by the file manager):
 
 ```bash
-PC_STICK=$(findmnt -rno TARGET -S LABEL=BACKUP)
-PC_COPY=$HOME/robot-backup
-echo $PC_STICK
+PC_MNT=$(findmnt -rno TARGET -S LABEL=BACKUP)
+PC_COPY=$HOME/PAL-TIAGo-backup
+echo $PC_MNT
 ```
 
 If `echo` prints nothing, the partition is not mounted. Find it with `lsblk -o NAME,SIZE,LABEL,MOUNTPOINT` and mount it.
@@ -23,17 +23,14 @@ If `echo` prints nothing, the partition is not mounted. Find it with `lsblk -o N
 ```bash
 BACKUP_MNT=/mnt/usb-BACKUP
 BACKUP_DIR=$BACKUP_MNT/CONFIG_<YYYY/MM/DD>
-CFG_SRC=$BACKUP_DIR/opt/pal/alum/share/pmb2_controller_configuration/config
-CFG_DST=/opt/pal/alum/share/pmb2_controller_configuration/config
 ```
 
 | Variable | Where | Meaning |
 | --- | --- | --- |
-| `PC_STICK` | PC | Mount point of the `BACKUP` partition on your PC |
+| `PC_MNT` | PC | Mount point of the `BACKUP` partition on your PC |
 | `PC_COPY` | PC | Folder on your PC that keeps a copy of the stick contents |
 | `BACKUP_MNT` | Robot | Mount point for the `BACKUP` partition |
 | `BACKUP_DIR` | Robot | Config folder on the stick |
-| `CFG_SRC`, `CFG_DST` | Robot | Controller configuration in the backup and on the robot |
 
 ## 2. Recovery stick layout
 
@@ -46,7 +43,7 @@ The recovery stick is found under the top cover of the robot. It has several par
 
 The `BACKUP` partition contains:
 
-- `PAL-Image.zip`, `PAL-Image/` and `PAL-Image.zip.sha256`: the PAL image and its checksum
+- `PAL-Image.zip` and `PAL-Image.zip.sha256`: the PAL image and its checksum
 - `CONFIG_YYYY-MM-DD/`: Backup of configuration and settings on the robot, to restore after installing image.
 
 Inside `CONFIG_YYYY-MM-DD/`, a folder named `hidden.<name>` stands for the hidden folder `.<name>` on the robot:
@@ -67,8 +64,8 @@ Do this first. It is essential before you flash a new image onto the stick, beca
 
 ```bash
 mkdir -p $PC_COPY
-rsync -a $PC_STICK/ $PC_COPY/
-diff -r $PC_STICK $PC_COPY && echo identical
+rsync -a $PC_MNT/ $PC_COPY/
+diff -r $PC_MNT $PC_COPY && echo identical
 cd $PC_COPY && sha256sum -c PAL-Image.zip.sha256
 ```
 
@@ -81,7 +78,7 @@ Both checks must succeed (`identical` and `PAL-Image.zip: OK`).
 3. Unplug the Intel RealSense camera.
 4. Unplug every other USB device.
 5. Plug in an HDMI monitor and a keyboard (interface on the left side of the lidar sensor).
-6. Plug in an Ethernet cable with network access.
+6. Plug in an ethernet cable with network access.
 7. Plug the recovery stick into the blue USB 3.0 slot.
 
 ## 5. Install the image
@@ -94,7 +91,7 @@ The installation wipes the robot’s disk. Make sure the copy from section 3 exi
 4. Select the `UEFI:KingstonDataTraveler 3.00000, Partition 2 (118240MB)`.
 5. Select `Install pmb2-26c (alum_25.01 20261116-123921)`.
 6. Choose a keyboard layout.
-7. Network connection: make sure an Ethernet connection is active on one of the ports. WiFi can be configured as well. Continue with **Done**.
+7. Network connection: make sure an ethernet connection is active on at least one of the ports. WiFi can be configured as well. Continue with **Done**.
 8. Confirm the `destructive-action pop-up with **Continue**.
 9. Wait for `Install complete!` in the top left corner and select **Reboot Now**.
 10. Unplug the recovery stick and press **Enter**.
@@ -109,7 +106,7 @@ If the BIOS settings were lost, set them as described in [System recovery](https
 3. Open `10.42.0.1` in a browser to reach the PAL web interface (user `pal`, password `pal`).
 4. Click the **TIAGo Base-26c** icon in the upper right corner.
 5. Go to **Networking**, open the three dots at **WiFi profiles** and choose **+ Add new profile**.
-6. Give the profile a name (for example the SSID). Switch the slider to **Form** if it shows **Config**. Set the mode to **WiFi Client** and enter the credentials of your WiFi.
+6. Give the profile a name (for example the SSID). Switch the slider to **Form** if it shows Config. Set the mode to **WiFi Client** and enter the credentials of your WiFi.
 7. Collapse **WiFi profiles**, click the **Settings symbol** and choose **Activate**.
 8. The connection to the robot’s access point drops. Connect your PC to the same WiFi you configured.
 9. On the robot, find its IP address with `ip addr` (the `inet` entry under `wlp2s0`).
@@ -120,7 +117,9 @@ More detail on network profiles: [Basic network management](https://docs.pal-rob
 
 ## 7. Restore the backed-up configuration
 
-**7.1 Connect.** Plug the recovery stick into the robot and open an SSH session from your PC (password `pal`):
+**7.1 Connect.**
+
+Plug the recovery stick into the robot and open an SSH session from your PC (password `pal`):
 
 ```bash
 ssh pal@<ROBOT_IP>
@@ -136,7 +135,7 @@ ls /mnt/usb-BACKUP
 
 If the mount by label fails, find the partition with `lsblk -o NAME,SIZE,LABEL`. Look for the partition of about 111 GiB on the stick (usually `sdb4`) and mount it with `sudo mount /dev/<partition> /mnt/usb-BACKUP`.
 
-**7.3 Set the robot variables.** Take the date from the `CONFIG_...` folder name in the `ls` output and run the robot block from section 1. Then check the folder:
+**7.3 Set the robot variables.** Take the date from the `CONFIG_<YYYY/MM/DD>` folder name in the `ls` output and run the robot block from section 1. Then check the folder:
 
 ```bash
 ls $BACKUP_DIR
@@ -155,9 +154,10 @@ rsync -a $BACKUP_DIR/home/hidden.config/ ~/.config/
 **7.5 Copy the controller configuration.** Without `-a`, so the files stay owned by root.
 
 ```bash
-sudo cp $CFG_SRC/mobile_base_controller.yaml $CFG_DST/
-sudo cp $CFG_SRC/mobile_base_controller_default.yaml $CFG_DST/
-ls -l $CFG_DST/mobile_base_controller*.yaml
+DST=/opt/pal/alum/share/pmb2_controller_configuration/config
+sudo cp $BACKUP_DIR$DST/mobile_base_controller.yaml $DST/
+sudo cp $BACKUP_DIR$DST/mobile_base_controller_default.yaml $DST/
+ls -l $DST/mobile_base_controller*.yaml
 ```
 
 `mobile_base_controller_default.yaml` is the renamed PAL original and serves as a comparison copy.
@@ -168,13 +168,7 @@ ls -l $CFG_DST/mobile_base_controller*.yaml
 diff $BACKUP_DIR/home/hidden.bashrc ~/.bashrc
 ```
 
-**7.7 Check the domain ID.**
-
-```bash
-cat /etc/ros_domain_id
-```
-
-Expected: `7`. If it differs, restore it (it takes effect after the reboot in 7.11):
+**7.7 Set the domain ID.**
 
 ```bash
 sudo cp $BACKUP_DIR/etc/ros_domain_id /etc/ros_domain_id
@@ -186,7 +180,7 @@ sudo cp $BACKUP_DIR/etc/ros_domain_id /etc/ros_domain_id
 sudo chown -R $(id -un):$(id -gn) ~/maps ~/.pal ~/.config
 ```
 
-**7.9 Install packages.** The robot needs internet access for this. Install the packages before you enable the camera service.
+**7.9 Install packages.**
 
 ```bash
 sudo apt update
@@ -200,7 +194,9 @@ dpkg --get-selections > ~/packages-new.txt
 diff $BACKUP_DIR/packagelist.txt ~/packages-new.txt
 ```
 
-**7.10 Enable the camera service.** This is a user service: use `systemctl --user` without `sudo`.
+**7.10 Enable the camera service.**
+
+This is a user service: use `systemctl --user` without `sudo`.
 
 ```bash
 systemctl --user daemon-reload
@@ -221,7 +217,7 @@ sudo reboot
 
 ## 8. Verify after the reboot
 
-Wait two to three minutes after the reboot, then log in again and run the commands.
+Wait for the robot to reboot, then log in again and run the commands.
 
 | Check | Command | Expected |
 | --- | --- | --- |
