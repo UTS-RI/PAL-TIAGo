@@ -45,10 +45,10 @@ Variables disappear when the terminal closes. To reuse them, save the block in a
 
 The recovery stick is found under the top cover of the robot. It has several partitions:
 
-- `pmb2-26 (alum_25.01 20261116-123921)`: PAL image, already flashed and ready to boot
+- `pmb2-26 (alum_25.01 20261116-123921)`: PAL image, already flashed on the stick and ready to boot
 - Partition 2, ESP: EFI System
 - Partition 3, Basic Data: part of the system image
-- Partition 5, `BACKUP`: your configuration and settings, restored after the image is installed
+- Partition 4, `BACKUP`: your configuration and settings, restored after the image is installed
 
 The `BACKUP` partition contains:
 
