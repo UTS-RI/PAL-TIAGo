@@ -246,8 +246,7 @@ After the map loads, set the start pose again in RViz (2D Pose Estimate).
 - **`systemctl --user` says the unit is not found.** The unit file must be at `~/.config/systemd/user/realsense.service`. Do not use `sudo` and run each command separately.
 - **The camera service restarts in a loop.** Read the reason with `journalctl --user -u realsense.service -n 30 --no-pager`. Check that the camera package is installed (`ros2 pkg list`, search for `realsense2_camera`), that the Cyclone file named in the unit exists, and that `lsusb` lists the camera.
 - **Dashboards in the web interface cannot be edited.** Check that you are logged in to the web interface as the user `pal`.
-- **Topics are not visible from your PC or from Docker.** The robot runs on domain 7. Set the same `ROS_DOMAIN_ID` and `RMW_IMPLEMENTATION=rmw_cyclonedds_cpp` on the other device.
-- **The gamepad sends no input.** Check which device `/dev/joystick` points to (`ls -l /dev/joystick`). If two receivers are plugged in, leave only the one that is in use.
+
 
 ## 10. References
 
