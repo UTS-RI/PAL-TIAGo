@@ -118,10 +118,8 @@ If the BIOS settings were lost, set them as described in [System recovery](https
 6. Give the profile a name (for example the SSID). Switch the slider to **Form** if it shows **Config**. Set the mode to **WiFi Client** and enter the credentials of your WiFi.
 7. Collapse **WiFi profiles**, click the settings symbol and choose **Activate**.
 8. The connection to the robot’s access point drops. Connect your PC to the same WiFi you configured.
-9. On the robot, find its IP address with `ip addr` (the `inet` entry under `wlp2s0`) and store it in `ROBOT_IP` on your PC.
+9. On the robot, find its IP address with `ip addr` (the `inet` entry under `wlp2s0`).
 10. Check the connection by opening the robot’s IP address in the browser.
-
-Default passwords are in this page. If other people can reach the robot, change the web interface password and the hotspot password after the setup.
 
 More detail on network profiles: [Basic network management](https://docs.pal-robotics.com/25.01/management/networking/networking-basic.html#basic-management-network-profiles).
 
