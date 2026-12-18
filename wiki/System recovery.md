@@ -97,7 +97,7 @@ The installation wipes the robot’s disk. Make sure the copy from section 3 exi
 1. Start the robot.
 2. Press **F2** while it boots to enter the BIOS.
 3. In the BIOS, press **F8** to open the boot menu.
-4. Select the `UEFI:KingstonDataTraveler 3.00000, Partition 2 (118240MB)´.
+4. Select the `UEFI:KingstonDataTraveler 3.00000, Partition 2 (118240MB)`.
 5. Select `Install pmb2-26c (alum_25.01 20261116-123921)`.
 6. Choose your keyboard layout.
 7. Network connection: make sure an Ethernet connection is active on one of the ports. WiFi can be configured as well. Continue with **Done**.
